@@ -98,6 +98,7 @@ def test_required_fields(client: TestClient, missing: str) -> None:
         {"status": "queued"},
         {"timestamp": "now"},
         {"timestamp": "2024-01-15T10:30:00"},
+        {"timestamp": "2024-01-15T10:30:00+05:99"},
         {"timestamp": 1705314600},
         {"timestamp": "0001-01-01T00:00:00+01:00"},
         {"metadata": []},

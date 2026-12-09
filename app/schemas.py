@@ -3,6 +3,7 @@ from math import isfinite
 from typing import Annotated, Self
 
 from pydantic import (
+    AwareDatetime,
     BaseModel,
     ConfigDict,
     JsonValue,
@@ -43,7 +44,7 @@ class WebhookEvent(BaseModel):
     event_id: Identifier
     call_id: Identifier
     status: Status
-    timestamp: datetime
+    timestamp: AwareDatetime
     metadata: dict[str, JsonValue]
 
     @field_validator("event_id", "call_id")
@@ -56,18 +57,18 @@ class WebhookEvent(BaseModel):
 
     @field_validator("timestamp", mode="before")
     @classmethod
-    def normalize_timestamp(cls: type[Self], value: object) -> datetime:
+    def require_iso_timestamp(cls: type[Self], value: object) -> str:
         if not isinstance(value, str) or "T" not in value:
             raise ValueError("timestamp must be an ISO 8601 date-time with a timezone")
+        return value
+
+    @field_validator("timestamp")
+    @classmethod
+    def normalize_timestamp(cls: type[Self], value: datetime) -> datetime:
         try:
-            parsed = datetime.fromisoformat(value)
-            if parsed.tzinfo is None:
-                raise ValueError
-            return parsed.astimezone(UTC)
-        except (ValueError, OverflowError):
-            raise ValueError(
-                "timestamp must be an ISO 8601 date-time with a timezone"
-            ) from None
+            return value.astimezone(UTC)
+        except OverflowError:
+            raise ValueError("timestamp is out of range in UTC") from None
 
     @field_validator("metadata")
     @classmethod
