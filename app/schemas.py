@@ -20,7 +20,10 @@ Identifier = Annotated[
 def validate_json_value(value: JsonValue) -> None:
     """Reject JSON values that PostgreSQL JSONB cannot store."""
     if isinstance(value, str):
-        value.encode("utf-8")
+        try:
+            value.encode("utf-8")
+        except UnicodeEncodeError:
+            raise ValueError("text must be valid UTF-8") from None
         if "\x00" in value:
             raise ValueError("NUL characters are unsupported")
     elif isinstance(value, list):

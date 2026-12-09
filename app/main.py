@@ -125,7 +125,7 @@ def create_app(url: str | None = None) -> FastAPI:
         )
 
     @application.get(
-        "/calls/{call_id}", responses={404: {"description": "Call not found"}}
+        "/calls/{call_id:path}", responses={404: {"description": "Call not found"}}
     )
     def get_call(call_id: str, engine: Database) -> CallState:
         with engine.connect() as connection:

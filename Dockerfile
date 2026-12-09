@@ -22,6 +22,6 @@ ENV UV_PROJECT_ENVIRONMENT=/tmp/test-venv UV_CACHE_DIR=/tmp/uv-cache
 COPY pyproject.toml uv.lock ./
 COPY tests tests
 RUN uv sync --locked --no-install-project --python /usr/local/bin/python
-CMD ["/tmp/test-venv/bin/python", "-m", "pytest"]
+CMD ["/tmp/test-venv/bin/python", "-m", "pytest", "-o", "cache_dir=/tmp/pytest-cache"]
 
 FROM runtime AS service
